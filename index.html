@@ -1,0 +1,786 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&family=DM+Sans:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1B3A8C;--navy2:#142d6e;--navy3:#0e2057;
+  --yellow:#F5C400;--yellow2:#FFD93D;--yellow3:#FFF3B0;--yellow-dark:#7a6000;
+  --blue-l:#DBEAFE;--green:#166534;--green-l:#DCFCE7;
+  --amber:#92400E;--amber-l:#FEF3C7;
+  --teal:#0F6E56;--teal-l:#CCFBF1;
+  --coral:#9F1239;--coral-l:#FFE4E6;
+  --purple:#5B21B6;--purple-l:#EDE9FE;
+  --gb:#F0F4FF;--gborder:rgba(27,58,140,0.15);--text:#1a2a4a;--muted:#4a5a7a;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gb);color:var(--text);min-height:100vh;}
+.os-switcher{display:flex;background:var(--navy);padding:0.6rem 1rem;gap:0.5rem;align-items:center;}
+.os-btn{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;padding:6px 18px;border-radius:20px;border:none;cursor:pointer;transition:all 0.2s;}
+.os-btn.win.active{background:var(--yellow);color:var(--navy3);}
+.os-btn.win:not(.active){background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.5);border:1.5px solid rgba(255,255,255,0.2);}
+.os-btn.mac{background:transparent;border:1.5px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.4);cursor:not-allowed;}
+.os-btn.mac.unlocked{border-color:var(--yellow);color:var(--yellow);cursor:pointer;}
+.os-btn.mac.active{background:var(--yellow);color:var(--navy3);border:none;}
+.lock-badge{font-family:'Space Mono',monospace;font-size:10px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);padding:3px 8px;border-radius:10px;margin-left:4px;letter-spacing:0.5px;}
+.lock-badge.hidden{display:none;}
+.win-header{background:var(--navy);color:white;padding:1.75rem 1.5rem 1.25rem;position:relative;overflow:hidden;}
+.win-header::before{content:'';position:absolute;top:-30px;right:-30px;width:180px;height:180px;border-radius:50%;background:rgba(245,196,0,0.12);}
+.mac-header{background:var(--navy2);color:white;padding:1.75rem 1.5rem 1.25rem;position:relative;overflow:hidden;}
+.mac-header::before{content:'';position:absolute;top:-30px;right:-30px;width:180px;height:180px;border-radius:50%;background:rgba(245,196,0,0.1);}
+.hdr-badge{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:0.4rem;color:var(--yellow);}
+.hdr-h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1.2;margin-bottom:0.3rem;}
+.hdr-sub{font-size:14px;color:rgba(255,255,255,0.65);margin-bottom:1rem;}
+.hdr-meta{display:flex;gap:0.75rem;flex-wrap:wrap;}
+.meta-chip{font-family:'Space Mono',monospace;font-size:11px;background:rgba(245,196,0,0.15);border:1px solid rgba(245,196,0,0.35);color:var(--yellow2);padding:3px 10px;border-radius:20px;}
+.progress-bar-wrap{padding:0.65rem 1.5rem;display:flex;align-items:center;gap:1rem;background:var(--navy3);}
+.pb-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--yellow);letter-spacing:1px;white-space:nowrap;}
+.pb-track{flex:1;height:7px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;}
+.pb-fill{height:100%;background:var(--yellow);border-radius:4px;transition:width 0.4s;}
+.pb-pct{font-family:'Space Mono',monospace;font-size:12px;color:white;min-width:36px;text-align:right;}
+.tabs{display:flex;background:white;border-bottom:2px solid var(--gborder);overflow-x:auto;padding:0 1rem;}
+.tab{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;padding:0.7rem 1rem;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;color:var(--muted);transition:all 0.2s;margin-bottom:-2px;}
+.tab.active{color:var(--navy);border-bottom-color:var(--yellow);}
+.tab:hover:not(.active){color:var(--navy);}
+.content{padding:1.25rem 1rem 3rem;max-width:720px;margin:0 auto;}
+.section{display:none;}
+.section.active{display:block;}
+.os-panel{display:none;}
+.os-panel.active{display:block;}
+.mission-card{background:white;border:1.5px solid var(--gborder);border-radius:12px;margin-bottom:1rem;overflow:hidden;transition:box-shadow 0.2s;}
+.mission-card:hover{box-shadow:0 4px 18px rgba(27,58,140,0.1);}
+.mission-header{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;cursor:pointer;user-select:none;}
+.mission-num{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;min-width:36px;text-align:center;color:var(--navy);}
+.mission-info{flex:1;}
+.mission-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:2px;color:var(--text);}
+.mission-desc{font-size:13px;color:var(--muted);}
+.toggle-arrow{font-size:16px;color:var(--muted);transition:transform 0.3s;margin-left:4px;}
+.toggle-arrow.open{transform:rotate(90deg);}
+.mission-body{display:none;border-top:1.5px solid var(--gborder);padding:1.25rem;background:#FAFBFF;}
+.mission-body.open{display:block;}
+.step-list{list-style:none;margin-bottom:1rem;}
+.step-list li{display:flex;gap:0.75rem;align-items:flex-start;padding:0.5rem 0;border-bottom:0.5px solid rgba(27,58,140,0.08);font-size:14px;line-height:1.5;color:var(--text);}
+.step-list li:last-child{border-bottom:none;}
+.sn{font-family:'Space Mono',monospace;font-size:11px;background:var(--navy);color:var(--yellow);min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:2px;flex-shrink:0;font-weight:700;}
+.tip{border-radius:8px;padding:0.7rem 1rem;font-size:13px;margin-bottom:0.75rem;display:flex;gap:0.6rem;align-items:flex-start;line-height:1.5;}
+.tip-ico{font-size:16px;flex-shrink:0;}
+.tip-navy{background:var(--blue-l);color:var(--navy);}
+.tip-yellow{background:var(--amber-l);color:var(--amber);}
+.tip-green{background:var(--green-l);color:var(--green);}
+.tip-teal{background:var(--teal-l);color:var(--teal);}
+.tip-purple{background:var(--purple-l);color:var(--purple);}
+.kbd{font-family:'Space Mono',monospace;font-size:11px;background:white;border:1px solid #bcc8e0;border-bottom:2px solid #8a9cc0;border-radius:4px;padding:2px 6px;color:var(--navy);white-space:nowrap;}
+.mac-kbd{font-family:'Space Mono',monospace;font-size:11px;background:var(--navy);border:1px solid rgba(245,196,0,0.4);border-bottom:2px solid rgba(245,196,0,0.2);border-radius:4px;padding:2px 6px;color:var(--yellow2);white-space:nowrap;}
+.complete-btn{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;border:none;border-radius:8px;padding:0.55rem 1.2rem;cursor:pointer;transition:all 0.2s;margin-top:0.75rem;background:var(--navy);color:var(--yellow);}
+.complete-btn:hover{opacity:0.88;transform:translateY(-1px);}
+.complete-btn:active{transform:scale(0.98);}
+.complete-btn.done{background:var(--green-l);color:var(--green);}
+.rubric-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+.rubric-table th{background:var(--navy);color:white;padding:0.65rem 0.75rem;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;text-align:left;}
+.rubric-table th:first-child{border-left:4px solid var(--yellow);}
+.rubric-table td{padding:0.6rem 0.75rem;border-bottom:0.5px solid var(--gborder);vertical-align:top;line-height:1.5;color:var(--text);}
+.rubric-table tr:nth-child(even) td{background:#F5F7FF;}
+.rubric-table tr:last-child td{border-bottom:none;}
+.pts-hi{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;background:var(--green-l);color:var(--green);padding:2px 8px;border-radius:10px;}
+.pts-lo{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;background:var(--coral-l);color:var(--coral);padding:2px 8px;border-radius:10px;}
+.score-box{background:var(--navy);border-radius:12px;padding:1.25rem;margin-top:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;text-align:center;}
+.score-label{font-size:11px;color:rgba(255,255,255,0.5);font-family:'Space Mono',monospace;letter-spacing:0.5px;text-transform:uppercase;}
+.score-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-top:4px;color:var(--yellow);}
+.keyboard-section{margin-bottom:1.5rem;}
+.keyboard-section h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:0.75rem;padding-left:0.6rem;border-left:4px solid var(--yellow);color:var(--navy);}
+.key-card{background:white;border-radius:10px;border:1.5px solid var(--gborder);padding:1rem;margin-bottom:0.75rem;}
+.mac-key-card{background:var(--navy);border-radius:10px;border:1.5px solid rgba(245,196,0,0.2);padding:1rem;margin-bottom:0.75rem;}
+.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:0.75rem;}
+.shortcut-row{display:flex;align-items:center;gap:6px;background:var(--gb);border-radius:6px;padding:6px 10px;font-size:12px;flex-wrap:wrap;color:var(--text);}
+.mac-shortcut-row{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border-radius:6px;padding:6px 10px;font-size:12px;flex-wrap:wrap;}
+.key-table{width:100%;border-collapse:collapse;}
+.key-table td{padding:7px 8px;border-bottom:0.5px solid rgba(27,58,140,0.08);font-size:13px;color:var(--text);}
+.mac-key-table td{padding:7px 8px;border-bottom:0.5px solid rgba(245,196,0,0.1);font-size:13px;color:rgba(255,255,255,0.85);}
+.key-table tr:last-child td,.mac-key-table tr:last-child td{border-bottom:none;}
+.symbol-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.symbol-cell{text-align:center;background:var(--gb);border-radius:6px;padding:8px 4px;border:1px solid var(--gborder);}
+.mac-symbol-cell{text-align:center;background:rgba(245,196,0,0.08);border-radius:6px;padding:8px 4px;border:1px solid rgba(245,196,0,0.15);}
+.symbol-char{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;display:block;color:var(--navy);}
+.mac-symbol-char{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;display:block;color:var(--yellow2);}
+.symbol-label{font-size:10px;color:var(--muted);margin-top:2px;display:block;}
+.mac-symbol-label{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;display:block;}
+.lang-demo{background:white;border:1.5px solid var(--gborder);border-radius:10px;padding:1.25rem;margin-bottom:1rem;}
+.mac-lang-demo{background:var(--navy);border:1.5px solid rgba(245,196,0,0.2);border-radius:10px;padding:1.25rem;margin-bottom:1rem;}
+.lang-demo h4,.mac-lang-demo h4{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:0.75rem;}
+.lang-demo h4{color:var(--navy);}
+.mac-lang-demo h4{color:var(--yellow2);}
+.finder-badge{display:inline-block;font-family:'Space Mono',monospace;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--yellow3);color:var(--yellow-dark);margin-left:6px;border:1px solid rgba(245,196,0,0.4);}
+.ref-banner{background:var(--yellow3);border:1.5px solid rgba(245,196,0,0.6);border-radius:10px;padding:0.85rem 1.1rem;margin-bottom:1.25rem;font-size:13px;color:var(--yellow-dark);display:flex;gap:0.6rem;align-items:flex-start;line-height:1.5;}
+.unlock-screen{background:var(--navy);border-radius:16px;padding:2.5rem 2rem;text-align:center;margin:1rem 0;}
+.unlock-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:white;margin-bottom:0.5rem;}
+.unlock-sub{font-size:14px;color:rgba(255,255,255,0.55);margin-bottom:1.5rem;line-height:1.6;}
+.win-missions-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:1rem auto;max-width:320px;}
+.wmp-dot{height:10px;border-radius:5px;background:rgba(255,255,255,0.12);transition:background 0.4s;}
+.wmp-dot.done{background:var(--yellow);}
+.drive-flow{display:flex;flex-direction:column;gap:0;}
+.drive-step{display:flex;gap:1rem;position:relative;}
+.drive-step:not(:last-child)::after{content:'';position:absolute;left:19px;top:44px;width:2px;height:calc(100% - 20px);background:var(--gborder);}
+.drive-step-num{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--yellow);font-family:'Space Mono',monospace;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:4px;z-index:1;}
+.drive-step-body{flex:1;padding-bottom:1.5rem;}
+.drive-step-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:0.4rem;}
+.drive-step-desc{font-size:13px;color:var(--text);line-height:1.6;}
+.screenshot-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:0.5rem;}
+.screenshot-table th{background:var(--navy);color:white;padding:0.5rem 0.75rem;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;text-align:left;}
+.screenshot-table td{padding:0.5rem 0.75rem;border-bottom:0.5px solid var(--gborder);vertical-align:top;line-height:1.5;}
+.screenshot-table tr:nth-child(even) td{background:#F5F7FF;}
+.screenshot-table tr:last-child td{border-bottom:none;}
+.fname{font-family:'Space Mono',monospace;font-size:11px;background:var(--yellow3);color:var(--yellow-dark);padding:2px 7px;border-radius:6px;border:1px solid rgba(245,196,0,0.4);white-space:nowrap;}
+.folder-tree{background:var(--navy);border-radius:10px;padding:1.25rem;font-family:'Space Mono',monospace;font-size:12px;color:rgba(255,255,255,0.8);line-height:2;}
+.ft-yellow{color:var(--yellow);}
+.ft-green{color:#5DCAA5;}
+.ft-dim{color:rgba(255,255,255,0.35);}
+</style>
+
+<h2 class="sr-only">OS Mastery Project — Windows and Mac file management missions</h2>
+
+<div class="os-switcher">
+  <button class="os-btn win active" id="winBtn" onclick="switchOS('win')">Windows</button>
+  <button class="os-btn mac" id="macBtn" onclick="switchOS('mac')">macOS</button>
+  <span class="lock-badge" id="lockBadge">Complete Windows first</span>
+</div>
+
+<!-- ===== WINDOWS ===== -->
+<div id="winPanel" class="os-panel active">
+  <div class="win-header">
+    <div class="hdr-badge">Computer Applications · 9th Grade · Part 1 of 2</div>
+    <div class="hdr-h1">FILE MANAGEMENT ACTIVITY</div>
+    <div class="hdr-sub">Windows OS Mastery Project</div>
+    <div class="hdr-meta">
+      <span class="meta-chip">5 Missions</span>
+      <span class="meta-chip">Individual</span>
+      <span class="meta-chip">Windows 10 / 11</span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <span class="pb-label">PROGRESS</span>
+    <div class="pb-track"><div class="pb-fill" id="winFill" style="width:0%"></div></div>
+    <span class="pb-pct" id="winPct">0%</span>
+  </div>
+  <div class="tabs" id="winTabs">
+    <div class="tab active" onclick="showSection('winMissions','winTabs',this)">Missions</div>
+    <div class="tab" onclick="showSection('winKeyboard','winTabs',this)">Keyboard Reference</div>
+    <div class="tab" onclick="showSection('winSubmission','winTabs',this)">How to Submit</div>
+    <div class="tab" onclick="showSection('winRubric','winTabs',this)">Rubric</div>
+  </div>
+  <div class="content">
+
+    <div id="winMissions" class="section active">
+      <div class="tip tip-navy" style="margin-bottom:1.25rem;">
+        <span class="tip-ico">🎯</span>
+        <div><strong>Objective:</strong> Demonstrate mastery of Windows OS by building a complete file structure, managing files, searching, compressing, and configuring your workspace. Complete all 5 missions to unlock the macOS challenge.</div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-header" onclick="toggleMission('wb1','wt1')">
+          <div class="mission-num">01</div>
+          <div class="mission-info"><div class="mission-title">Build your HQ</div><div class="mission-desc">Folder structure & file organization</div></div>
+          <span class="toggle-arrow" id="wt1">▶</span>
+        </div>
+        <div class="mission-body" id="wb1">
+          <div class="tip tip-navy"><span class="tip-ico">📁</span><div>Create a complete folder hierarchy that simulates a student's school year file system — using only menus and right-click.</div></div>
+          <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.5rem;">Steps</p>
+          <ol class="step-list">
+            <li><span class="sn">1</span>Click the <strong>folder icon</strong> on the taskbar to open File Explorer</li>
+            <li><span class="sn">2</span>In the left panel, click <strong>Documents</strong></li>
+            <li><span class="sn">3</span>Right-click in the empty area → <strong>New → Folder</strong>. Name it: <strong>ATS_YourName_2025</strong></li>
+            <li><span class="sn">4</span>Open that folder. Create 4 subfolders: <strong>Subjects</strong>, <strong>Projects</strong>, <strong>Personal</strong>, <strong>Submissions</strong></li>
+            <li><span class="sn">5</span>Open <strong>Subjects</strong>. Create one folder per class you take (at least 5)</li>
+            <li><span class="sn">6</span>Open each subject folder and create: <strong>Notes</strong>, <strong>Assignments</strong>, <strong>Exams</strong></li>
+            <li><span class="sn">7</span>Inside <strong>Projects</strong>, create 3 folders with project names</li>
+            <li><span class="sn">8</span>Take a screenshot showing the full folder tree expanded</li>
+          </ol>
+          <div class="tip tip-yellow"><span class="tip-ico">⚠</span><div><strong>Naming rule:</strong> No spaces. Use underscore ( _ ) between words. No accents or special characters.</div></div>
+          <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 1 screenshot:</strong> Save as <span class="fname">M1_Folders_YourName.png</span></div></div>
+          <button class="complete-btn" id="wbtn1" onclick="markWinDone(1)">Mark as completed ✓</button>
+        </div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-header" onclick="toggleMission('wb2','wt2')">
+          <div class="mission-num">02</div>
+          <div class="mission-info"><div class="mission-title">Files under control</div><div class="mission-desc">Extensions, properties & file types</div></div>
+          <span class="toggle-arrow" id="wt2">▶</span>
+        </div>
+        <div class="mission-body" id="wb2">
+          <div class="tip tip-teal"><span class="tip-ico">📄</span><div>Files have extensions that reveal their type. Most students have never seen them — let's turn them on and explore.</div></div>
+          <ol class="step-list">
+            <li><span class="sn">1</span>In File Explorer, click <strong>View → Show → File name extensions</strong> — turn it ON</li>
+            <li><span class="sn">2</span>Click Start → search <strong>Notepad</strong> → open it</li>
+            <li><span class="sn">3</span>Click <strong>File → Save As</strong>. Name it <strong>file_types.txt</strong>, save in Computer Applications → Notes</li>
+            <li><span class="sn">4</span>Write 10 file extensions with descriptions (e.g. .pdf — portable document format)</li>
+            <li><span class="sn">5</span>Open a new Notepad. Write what each of your 4 main folders is for. Save as <strong>README.txt</strong> in your root folder.</li>
+            <li><span class="sn">6</span>Right-click any file → <strong>Properties</strong>. Take a screenshot with Properties open.</li>
+            <li><span class="sn">7</span>Right-click a file → <strong>Rename</strong>. Change the name and press Enter.</li>
+          </ol>
+          <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 2 screenshot:</strong> Properties window open. Save as <span class="fname">M2_Properties_YourName.png</span></div></div>
+          <button class="complete-btn" id="wbtn2" onclick="markWinDone(2)">Mark as completed ✓</button>
+        </div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-header" onclick="toggleMission('wb3','wt3')">
+          <div class="mission-num">03</div>
+          <div class="mission-info"><div class="mission-title">File detective</div><div class="mission-desc">Search, filter & locate files fast</div></div>
+          <span class="toggle-arrow" id="wt3">▶</span>
+        </div>
+        <div class="mission-body" id="wb3">
+          <div class="tip tip-yellow"><span class="tip-ico">🔍</span><div>Finding files quickly is a critical skill. No one should waste time browsing folders manually.</div></div>
+          <ol class="step-list">
+            <li><span class="sn">1</span>Open your root folder. Click the search bar and type <strong>*.txt</strong></li>
+            <li><span class="sn">2</span>Clear search and type <strong>date:today</strong> to see files modified today</li>
+            <li><span class="sn">3</span>Click Start menu, type <strong>Notepad</strong> and open it from there</li>
+            <li><span class="sn">4</span>Click <strong>View → Details</strong>. Click <strong>Date modified</strong> column to sort.</li>
+            <li><span class="sn">5</span>Open file_types.txt. Click <strong>Edit → Find</strong> to search for a word.</li>
+          </ol>
+          <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 3 screenshot:</strong> File Explorer Details view sorted by date. Save as <span class="fname">M3_Search_YourName.png</span></div></div>
+          <button class="complete-btn" id="wbtn3" onclick="markWinDone(3)">Mark as completed ✓</button>
+        </div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-header" onclick="toggleMission('wb4','wt4')">
+          <div class="mission-num">04</div>
+          <div class="mission-info"><div class="mission-title">Zip it up</div><div class="mission-desc">Compress & extract files</div></div>
+          <span class="toggle-arrow" id="wt4">▶</span>
+        </div>
+        <div class="mission-body" id="wb4">
+          <div class="tip tip-navy"><span class="tip-ico">📦</span><div>.zip files are the standard for sending multiple files. You'll compress and extract using only the right-click menu.</div></div>
+          <ol class="step-list">
+            <li><span class="sn">1</span>Click once on the <strong>Subjects</strong> folder to select it</li>
+            <li><span class="sn">2</span>Right-click → <strong>Compress to ZIP file</strong> (Win 11) or <strong>Send to → Compressed folder</strong> (Win 10)</li>
+            <li><span class="sn">3</span>Right-click the ZIP → <strong>Rename</strong> → type <strong>Subjects_Backup.zip</strong></li>
+            <li><span class="sn">4</span>Right-click the ZIP → <strong>Cut</strong>. Open <strong>Submissions</strong> → right-click → <strong>Paste</strong></li>
+            <li><span class="sn">5</span>Double-click the ZIP to browse its contents. Take a screenshot.</li>
+            <li><span class="sn">6</span>Right-click → <strong>Extract All</strong> → choose Desktop → Extract</li>
+            <li><span class="sn">7</span>Verify contents, then right-click extracted folder → <strong>Delete</strong></li>
+          </ol>
+          <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 4 screenshot:</strong> ZIP open showing contents. Save as <span class="fname">M4_ZIP_YourName.png</span></div></div>
+          <button class="complete-btn" id="wbtn4" onclick="markWinDone(4)">Mark as completed ✓</button>
+        </div>
+      </div>
+      <div class="mission-card">
+        <div class="mission-header" onclick="toggleMission('wb5','wt5')">
+          <div class="mission-num">05</div>
+          <div class="mission-info"><div class="mission-title">Configure your workspace</div><div class="mission-desc">Desktop, taskbar & OS settings</div></div>
+          <span class="toggle-arrow" id="wt5">▶</span>
+        </div>
+        <div class="mission-body" id="wb5">
+          <div class="tip tip-navy"><span class="tip-ico">🖥</span><div>Your desktop should be a clean, efficient workspace — not a chaos of icons and windows.</div></div>
+          <ol class="step-list">
+            <li><span class="sn">1</span>Right-click unwanted Desktop shortcuts → <strong>Delete</strong>. Keep max 8 icons.</li>
+            <li><span class="sn">2</span>In File Explorer, right-click your root folder → <strong>Send to → Desktop (create shortcut)</strong></li>
+            <li><span class="sn">3</span>Click <strong>Start → Settings</strong> (gear icon) → System → Display. Note your resolution in README.txt</li>
+            <li><span class="sn">4</span>Open 3 windows. Drag one to the left edge to snap it. Click another to fill the right side.</li>
+            <li><span class="sn">5</span>Take a final screenshot of your organized Desktop with the project shortcut visible.</li>
+          </ol>
+          <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 5 screenshot:</strong> Organized Desktop. Save as <span class="fname">M5_Desktop_YourName.png</span></div></div>
+          <button class="complete-btn" id="wbtn5" onclick="markWinDone(5)">Mark as completed ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="winKeyboard" class="section">
+      <div class="ref-banner"><span style="font-size:16px;">📌</span><div><strong>Reference sheet — optional but useful.</strong> All missions can be done with menus and clicks. Use these shortcuts once you feel comfortable to work faster.</div></div>
+      <div class="keyboard-section">
+        <h3>System shortcuts</h3>
+        <div class="key-card">
+          <div class="shortcut-grid">
+            <div class="shortcut-row"><span class="kbd">Win</span>+<span class="kbd">E</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">File Explorer</span></div>
+            <div class="shortcut-row"><span class="kbd">Win</span>+<span class="kbd">D</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Show Desktop</span></div>
+            <div class="shortcut-row"><span class="kbd">Win</span>+<span class="kbd">I</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Settings</span></div>
+            <div class="shortcut-row"><span class="kbd">Win</span>+<span class="kbd">S</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Search</span></div>
+            <div class="shortcut-row"><span class="kbd">Alt</span>+<span class="kbd">F4</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Close window</span></div>
+            <div class="shortcut-row"><span class="kbd">Alt</span>+<span class="kbd">Tab</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Switch window</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="keyboard-section">
+        <h3>Editing & files</h3>
+        <div class="key-card">
+          <div class="shortcut-grid">
+            <div class="shortcut-row"><span class="kbd">Ctrl</span>+<span class="kbd">C</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Copy</span></div>
+            <div class="shortcut-row"><span class="kbd">Ctrl</span>+<span class="kbd">V</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Paste</span></div>
+            <div class="shortcut-row"><span class="kbd">Ctrl</span>+<span class="kbd">X</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Cut</span></div>
+            <div class="shortcut-row"><span class="kbd">Ctrl</span>+<span class="kbd">Z</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Undo</span></div>
+            <div class="shortcut-row"><span class="kbd">Ctrl</span>+<span class="kbd">S</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Save</span></div>
+            <div class="shortcut-row"><span class="kbd">F2</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Rename file</span></div>
+            <div class="shortcut-row"><span class="kbd">Delete</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Move to Trash</span></div>
+            <div class="shortcut-row"><span class="kbd">Ctrl</span>+<span class="kbd">F</span><span style="font-size:12px;color:var(--muted);margin-left:4px;">Find</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="keyboard-section">
+        <h3>Screenshots</h3>
+        <div class="key-card">
+          <table class="key-table">
+            <tr><td><span class="kbd">Win</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span></td><td>Crop any area — most useful!</td></tr>
+            <tr><td><span class="kbd">PrtScn</span></td><td>Full screen to clipboard</td></tr>
+            <tr><td><span class="kbd">Win</span>+<span class="kbd">PrtScn</span></td><td>Auto-saves to Pictures</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="keyboard-section">
+        <h3>Symbols & special characters</h3>
+        <div class="lang-demo">
+          <h4>English keyboard — hidden symbols</h4>
+          <div class="symbol-grid">
+            <div class="symbol-cell"><span class="symbol-char">{</span><span class="symbol-label">Shift + [</span></div>
+            <div class="symbol-cell"><span class="symbol-char">}</span><span class="symbol-label">Shift + ]</span></div>
+            <div class="symbol-cell"><span class="symbol-char">@</span><span class="symbol-label">Shift + 2</span></div>
+            <div class="symbol-cell"><span class="symbol-char">~</span><span class="symbol-label">Shift + `</span></div>
+            <div class="symbol-cell"><span class="symbol-char">ñ</span><span class="symbol-label">Not on key*</span></div>
+            <div class="symbol-cell"><span class="symbol-char">á é</span><span class="symbol-label">Not on key*</span></div>
+            <div class="symbol-cell"><span class="symbol-char">¿</span><span class="symbol-label">Not on key*</span></div>
+            <div class="symbol-cell"><span class="symbol-char">¡</span><span class="symbol-label">Not on key*</span></div>
+          </div>
+        </div>
+        <div class="lang-demo">
+          <h4>3 ways to type ñ and accents</h4>
+          <table class="key-table">
+            <tr style="background:var(--gb);"><td style="font-weight:700;font-size:12px;color:var(--navy);">Method</td><td style="font-weight:700;font-size:12px;color:var(--navy);">How</td></tr>
+            <tr><td><strong>Emoji panel</strong></td><td><span class="kbd">Win</span>+<span class="kbd">.</span> → search the character</td></tr>
+            <tr><td><strong>Alt code</strong></td><td>Hold <span class="kbd">Alt</span> + numpad: 164=ñ 160=á 161=í 162=ó 163=ú</td></tr>
+            <tr><td><strong>Copy & paste</strong></td><td>Find it in Google, copy, paste where needed</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="winSubmission" class="section">
+      <div class="tip tip-navy" style="margin-bottom:1.5rem;">
+        <span class="tip-ico">☁</span>
+        <div><strong>You will submit your work through Google Drive.</strong> This is also part of the learning — you'll practice creating folders, naming files, and sharing in the cloud.</div>
+      </div>
+      <div class="drive-flow">
+        <div class="drive-step">
+          <div class="drive-step-num">1</div>
+          <div class="drive-step-body">
+            <div class="drive-step-title">Open the class shared folder</div>
+            <div class="drive-step-desc">Your teacher will share a Google Drive folder with you. Open it — you can see other students' folders but <strong>not edit them</strong>.</div>
+          </div>
+        </div>
+        <div class="drive-step">
+          <div class="drive-step-num">2</div>
+          <div class="drive-step-body">
+            <div class="drive-step-title">Create your personal folder</div>
+            <div class="drive-step-desc">Inside the shared folder, right-click → <strong>New folder</strong>. Name it:<br><br>
+            <div style="font-family:'Space Mono',monospace;font-size:13px;background:var(--navy);color:var(--yellow);padding:10px 14px;border-radius:8px;display:inline-block;margin-top:4px;">WIN_LastName_FirstName</div><br><br>
+            Example: <span style="font-family:'Space Mono',monospace;font-size:12px;">WIN_Montes_Maria</span></div>
+          </div>
+        </div>
+        <div class="drive-step">
+          <div class="drive-step-num">3</div>
+          <div class="drive-step-body">
+            <div class="drive-step-title">Name and save your 5 screenshots</div>
+            <table class="screenshot-table">
+              <thead><tr><th>Mission</th><th>What to capture</th><th>File name</th></tr></thead>
+              <tbody>
+                <tr><td><strong>M1</strong></td><td>Full folder tree expanded</td><td><span class="fname">M1_Folders_YourName.png</span></td></tr>
+                <tr><td><strong>M2</strong></td><td>File Properties window open</td><td><span class="fname">M2_Properties_YourName.png</span></td></tr>
+                <tr><td><strong>M3</strong></td><td>Details view sorted by date</td><td><span class="fname">M3_Search_YourName.png</span></td></tr>
+                <tr><td><strong>M4</strong></td><td>ZIP open showing contents</td><td><span class="fname">M4_ZIP_YourName.png</span></td></tr>
+                <tr><td><strong>M5</strong></td><td>Organized Desktop with shortcut</td><td><span class="fname">M5_Desktop_YourName.png</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="drive-step">
+          <div class="drive-step-num">4</div>
+          <div class="drive-step-body">
+            <div class="drive-step-title">Upload all 5 screenshots to your Drive folder</div>
+            <div class="drive-step-desc">Open your <strong>WIN_LastName_FirstName</strong> folder. Right-click → <strong>File upload</strong>. Select all 5 screenshots at once and upload.</div>
+          </div>
+        </div>
+        <div class="drive-step">
+          <div class="drive-step-num">5</div>
+          <div class="drive-step-body">
+            <div class="drive-step-title">Verify your folder looks like this</div>
+            <div class="folder-tree">
+              <div><span class="ft-yellow">📁</span> <span class="ft-yellow">WIN_Montes_Maria</span></div>
+              <div>&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M1_Folders_Maria.png</span></div>
+              <div>&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M2_Properties_Maria.png</span></div>
+              <div>&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M3_Search_Maria.png</span></div>
+              <div>&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M4_ZIP_Maria.png</span></div>
+              <div>&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M5_Desktop_Maria.png</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="drive-step">
+          <div class="drive-step-num">6</div>
+          <div class="drive-step-body">
+            <div class="drive-step-title">Mark as done in Google Classroom</div>
+            <div class="drive-step-desc">Go to Classroom → find the assignment → click <strong>Mark as done</strong>. Your teacher reviews your Drive folder directly.</div>
+          </div>
+        </div>
+      </div>
+      <div class="tip tip-yellow" style="margin-top:0.5rem;"><span class="tip-ico">⚠</span><div><strong>Screenshots must show your actual completed work.</strong> A blank or empty screen will not be accepted.</div></div>
+    </div>
+
+    <div id="winRubric" class="section">
+      <table class="rubric-table">
+        <thead><tr><th style="width:30%">Criterion</th><th style="width:55%">Description</th><th style="width:15%">Evidence</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Folder structure</strong></td><td>Complete hierarchy, correct naming convention, logical classification</td><td><span class="fname">M1</span></td></tr>
+          <tr><td><strong>File management</strong></td><td>Extensions visible, files created with content, properties reviewed, file renamed</td><td><span class="fname">M2</span></td></tr>
+          <tr><td><strong>Search & filtering</strong></td><td>Search bar used correctly, Details view applied and sorted by date</td><td><span class="fname">M3</span></td></tr>
+          <tr><td><strong>ZIP compression</strong></td><td>ZIP created, renamed, moved to Submissions, contents browsed, extracted and deleted</td><td><span class="fname">M4</span></td></tr>
+          <tr><td><strong>Desktop & settings</strong></td><td>Clean desktop (max 8 icons), shortcut created, resolution noted, Snap used</td><td><span class="fname">M5</span></td></tr>
+        </tbody>
+      </table>
+      <div class="score-box">
+        <div><div class="score-label">Missions</div><div class="score-val">5</div></div>
+        <div><div class="score-label">Screenshots</div><div class="score-val">5</div></div>
+        <div><div class="score-label">Submission</div><div class="score-val">Drive</div></div>
+      </div>
+      <div style="margin-top:1.25rem;">
+        <div class="tip tip-yellow"><span class="tip-ico">📸</span><div><strong>One screenshot per mission</strong>, uploaded to your WIN_LastName_FirstName folder in Google Drive. See "How to Submit" for details.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MAC ===== -->
+<div id="macPanel" class="os-panel">
+  <div id="macUnlockScreen">
+    <div class="mac-header">
+      <div class="hdr-badge">Computer Applications · 9th Grade · Part 2 of 2</div>
+      <div class="hdr-h1">Operation: Apple Core</div>
+      <div class="hdr-sub">macOS Mastery Project — Locked</div>
+    </div>
+    <div class="content">
+      <div class="unlock-screen">
+        <div style="font-size:48px;margin-bottom:1rem;">🔒</div>
+        <div class="unlock-title">macOS Challenge Locked</div>
+        <div class="unlock-sub">Complete all 5 Windows missions to unlock<br>the macOS section.</div>
+        <div class="win-missions-progress">
+          <div class="wmp-dot" id="ud1"></div><div class="wmp-dot" id="ud2"></div>
+          <div class="wmp-dot" id="ud3"></div><div class="wmp-dot" id="ud4"></div>
+          <div class="wmp-dot" id="ud5"></div>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:12px;color:rgba(255,255,255,0.4);margin-top:0.75rem;" id="unlockStatus">0 / 5 missions completed</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="macContent" style="display:none;">
+    <div class="mac-header">
+      <div class="hdr-badge">Computer Applications · 9th Grade · Part 2 of 2</div>
+      <div class="hdr-h1">Operation: Apple Core</div>
+      <div class="hdr-sub">macOS Mastery Project</div>
+      <div class="hdr-meta">
+        <span class="meta-chip">5 Missions</span>
+        <span class="meta-chip">Individual</span>
+        <span class="meta-chip">macOS Ventura / Sonoma</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <span class="pb-label">PROGRESS</span>
+      <div class="pb-track"><div class="pb-fill" id="macFill" style="width:0%"></div></div>
+      <span class="pb-pct" id="macPct">0%</span>
+    </div>
+    <div class="tabs" id="macTabs">
+      <div class="tab active" onclick="showSection('macMissions','macTabs',this)">Missions</div>
+      <div class="tab" onclick="showSection('macKeyboard','macTabs',this)">Keyboard Reference</div>
+      <div class="tab" onclick="showSection('macSubmission','macTabs',this)">How to Submit</div>
+      <div class="tab" onclick="showSection('macRubric','macTabs',this)">Rubric</div>
+    </div>
+    <div class="content">
+
+      <div id="macMissions" class="section active">
+        <div class="tip tip-navy" style="margin-bottom:1.25rem;">
+          <span class="tip-ico">🎯</span>
+          <div><strong>Objective:</strong> Apply your OS knowledge to macOS using menus and clicks. Compare similarities and differences from Windows as you go through each mission.</div>
+        </div>
+        <div class="mission-card">
+          <div class="mission-header" onclick="toggleMission('mb1','mt1')">
+            <div class="mission-num">01</div>
+            <div class="mission-info"><div class="mission-title">Finder is your File Explorer <span class="finder-badge">macOS</span></div><div class="mission-desc">Folder structure in Finder</div></div>
+            <span class="toggle-arrow" id="mt1">▶</span>
+          </div>
+          <div class="mission-body" id="mb1">
+            <div class="tip tip-navy"><span class="tip-ico">📁</span><div><strong>Finder</strong> is the Mac equivalent of Windows File Explorer — blue smiley face in the Dock.</div></div>
+            <ol class="step-list">
+              <li><span class="sn">1</span>Click <strong>Finder</strong> in the Dock. In the sidebar, click <strong>Documents</strong>.</li>
+              <li><span class="sn">2</span>Click <strong>File → New Folder</strong>. Name it: <strong>ATS_YourName_2025_Mac</strong></li>
+              <li><span class="sn">3</span>Create the same 4 subfolders: <strong>Subjects</strong>, <strong>Projects</strong>, <strong>Personal</strong>, <strong>Submissions</strong></li>
+              <li><span class="sn">4</span>Inside each subject folder create: <strong>Notes</strong>, <strong>Assignments</strong>, <strong>Exams</strong></li>
+              <li><span class="sn">5</span>Click <strong>View → as Columns</strong>. Notice the path is always visible — a Mac advantage!</li>
+              <li><span class="sn">6</span>Click <strong>View → as List</strong> and expand folders with the arrows on the left</li>
+              <li><span class="sn">7</span>Take a screenshot showing the full folder tree</li>
+            </ol>
+            <div class="tip tip-teal"><span class="tip-ico">💡</span><div>No C:\ drive on Mac. Your home folder is at /Users/YourName — visible in the Finder sidebar.</div></div>
+            <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 1 screenshot:</strong> Save as <span class="fname">M1_Folders_YourName.png</span></div></div>
+            <button class="complete-btn" id="mbtn1" onclick="markMacDone(1)">Mark as completed ✓</button>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mission-header" onclick="toggleMission('mb2','mt2')">
+            <div class="mission-num">02</div>
+            <div class="mission-info"><div class="mission-title">Get Info & extensions</div><div class="mission-desc">File properties & types on Mac</div></div>
+            <span class="toggle-arrow" id="mt2">▶</span>
+          </div>
+          <div class="mission-body" id="mb2">
+            <div class="tip tip-teal"><span class="tip-ico">📄</span><div>The Mac equivalent of Windows Properties is <strong>Get Info</strong>. Extensions are hidden by default too.</div></div>
+            <ol class="step-list">
+              <li><span class="sn">1</span>In Finder, click <strong>Finder → Settings → Advanced</strong> → check <strong>Show all filename extensions</strong></li>
+              <li><span class="sn">2</span>Open <strong>TextEdit</strong> from Launchpad. Click <strong>Format → Make Plain Text</strong>.</li>
+              <li><span class="sn">3</span>Click <strong>File → Save</strong>. Name it <strong>file_types.txt</strong>, save in Computer Applications → Notes</li>
+              <li><span class="sn">4</span>Write 10 extensions including Mac-specific ones (.dmg, .app, .pkg, .pages)</li>
+              <li><span class="sn">5</span>Click once on any file. Click <strong>File → Get Info</strong>. Take a screenshot.</li>
+              <li><span class="sn">6</span>Rename a file: click once to select, press <strong>Return</strong>, type new name, press Return again</li>
+            </ol>
+            <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 2 screenshot:</strong> Get Info window open. Save as <span class="fname">M2_GetInfo_YourName.png</span></div></div>
+            <button class="complete-btn" id="mbtn2" onclick="markMacDone(2)">Mark as completed ✓</button>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mission-header" onclick="toggleMission('mb3','mt3')">
+            <div class="mission-num">03</div>
+            <div class="mission-info"><div class="mission-title">Spotlight is your superpower</div><div class="mission-desc">Search & find anything on Mac</div></div>
+            <span class="toggle-arrow" id="mt3">▶</span>
+          </div>
+          <div class="mission-body" id="mb3">
+            <div class="tip tip-yellow"><span class="tip-ico">🔍</span><div><strong>Spotlight</strong> is Mac's universal search — it finds files, opens apps, and even does math and conversions.</div></div>
+            <ol class="step-list">
+              <li><span class="sn">1</span>Click the <strong>magnifying glass</strong> in the top-right Menu Bar. Search "TextEdit" and open it.</li>
+              <li><span class="sn">2</span>Open Spotlight again. Search for your <strong>file_types.txt</strong>. Take a screenshot.</li>
+              <li><span class="sn">3</span>In Finder's search bar, type <strong>.txt</strong>. Switch scope between "This Mac" and current folder.</li>
+              <li><span class="sn">4</span>Open Spotlight, type <strong>100 USD in MXN</strong>. Try a math expression like <strong>25 * 4</strong>.</li>
+              <li><span class="sn">5</span>In Finder click <strong>View → as List</strong>. Click <strong>Date Modified</strong> column to sort.</li>
+              <li><span class="sn">6</span>In TextEdit click <strong>Edit → Find → Find...</strong> to search for a word.</li>
+            </ol>
+            <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 3 screenshot:</strong> Finder List view sorted by date. Save as <span class="fname">M3_Search_YourName.png</span></div></div>
+            <button class="complete-btn" id="mbtn3" onclick="markMacDone(3)">Mark as completed ✓</button>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mission-header" onclick="toggleMission('mb4','mt4')">
+            <div class="mission-num">04</div>
+            <div class="mission-info"><div class="mission-title">Compress on Mac</div><div class="mission-desc">ZIP files the macOS way</div></div>
+            <span class="toggle-arrow" id="mt4">▶</span>
+          </div>
+          <div class="mission-body" id="mb4">
+            <div class="tip tip-navy"><span class="tip-ico">📦</span><div>Mac compresses natively — similar to Windows but with slightly different menu labels.</div></div>
+            <ol class="step-list">
+              <li><span class="sn">1</span>Click once on <strong>Subjects</strong> folder to select it</li>
+              <li><span class="sn">2</span>Right-click → <strong>Compress "Subjects"</strong></li>
+              <li><span class="sn">3</span>Click once on Archive.zip → press <strong>Return</strong> → rename to <strong>Subjects_Backup_Mac.zip</strong></li>
+              <li><span class="sn">4</span>Right-click ZIP → <strong>Move to...</strong> → navigate to <strong>Submissions</strong></li>
+              <li><span class="sn">5</span>Double-click the ZIP — Mac auto-extracts it. Take a screenshot showing ZIP and extracted folder.</li>
+              <li><span class="sn">6</span>Right-click extracted folder → <strong>Move to Trash</strong></li>
+            </ol>
+            <div class="tip tip-teal"><span class="tip-ico">💡</span><div>Mac creates a <strong>__MACOSX</strong> hidden folder inside ZIPs. This is normal — ignore it.</div></div>
+            <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 4 screenshot:</strong> ZIP and extracted folder visible. Save as <span class="fname">M4_ZIP_YourName.png</span></div></div>
+            <button class="complete-btn" id="mbtn4" onclick="markMacDone(4)">Mark as completed ✓</button>
+          </div>
+        </div>
+        <div class="mission-card">
+          <div class="mission-header" onclick="toggleMission('mb5','mt5')">
+            <div class="mission-num">05</div>
+            <div class="mission-info"><div class="mission-title">The Mac workspace</div><div class="mission-desc">Dock, Menu Bar, Mission Control & settings</div></div>
+            <span class="toggle-arrow" id="mt5">▶</span>
+          </div>
+          <div class="mission-body" id="mb5">
+            <div class="tip tip-purple"><span class="tip-ico">🖥</span><div>Mac has no Taskbar — it has a <strong>Dock</strong> at the bottom and a <strong>Menu Bar</strong> at the top that changes per app.</div></div>
+            <ol class="step-list">
+              <li><span class="sn">1</span>Right-click a Dock app → <strong>Options → Keep in Dock</strong>. Customize and take a screenshot.</li>
+              <li><span class="sn">2</span>Click <strong>Apple menu → System Settings</strong>. Search for <strong>Mission Control</strong> and open it. Click <strong>+</strong> to add a new Space.</li>
+              <li><span class="sn">3</span>Drag a window to your new Space. Close Mission Control.</li>
+              <li><span class="sn">4</span>Click <strong>Apple menu → System Settings → Displays</strong>. Note resolution in README.txt</li>
+              <li><span class="sn">5</span>In Finder, right-click your root folder → <strong>Make Alias</strong>. Drag alias to Desktop.</li>
+              <li><span class="sn">6</span>Open 2 windows. Hover the green button → <strong>Tile Window to Left</strong>. Click other window to fill right. Take screenshot.</li>
+              <li><span class="sn">7</span>Take a final screenshot of your Desktop with the alias visible.</li>
+            </ol>
+            <div class="tip tip-green"><span class="tip-ico">📸</span><div><strong>Mission 5 screenshot:</strong> Desktop with alias visible. Save as <span class="fname">M5_Desktop_YourName.png</span></div></div>
+            <button class="complete-btn" id="mbtn5" onclick="markMacDone(5)">Mark as completed ✓</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="macKeyboard" class="section">
+        <div class="ref-banner"><span style="font-size:16px;">📌</span><div><strong>Reference — optional.</strong> All missions can be done with menus and clicks. These shortcuts are here for when you want to work faster on Mac.</div></div>
+        <div class="keyboard-section">
+          <h3>Windows → Mac translation</h3>
+          <div class="mac-key-card">
+            <table class="mac-key-table">
+              <tr><td style="color:rgba(255,255,255,0.4);font-size:12px;font-weight:700;">WINDOWS</td><td style="color:rgba(255,255,255,0.4);font-size:12px;font-weight:700;">MAC</td><td style="color:rgba(255,255,255,0.4);font-size:12px;font-weight:700;">ACTION</td></tr>
+              <tr><td><span class="kbd">Ctrl</span>+C/X/V/Z/S</td><td><span class="mac-kbd">Cmd</span>+C/X/V/Z/S</td><td>Same function</td></tr>
+              <tr><td><span class="kbd">Alt</span>+<span class="kbd">F4</span></td><td><span class="mac-kbd">Cmd</span>+<span class="mac-kbd">Q</span></td><td>Quit app</td></tr>
+              <tr><td><span class="kbd">F2</span></td><td><span class="mac-kbd">Return</span></td><td>Rename file</td></tr>
+              <tr><td><span class="kbd">Delete</span></td><td><span class="mac-kbd">Cmd</span>+<span class="mac-kbd">Delete</span></td><td>Move to Trash</td></tr>
+              <tr><td><span class="kbd">Win</span>+<span class="kbd">S</span></td><td><span class="mac-kbd">Cmd</span>+<span class="mac-kbd">Space</span></td><td>Spotlight</td></tr>
+              <tr><td><span class="kbd">Alt</span>+<span class="kbd">Tab</span></td><td><span class="mac-kbd">Cmd</span>+<span class="mac-kbd">Tab</span></td><td>Switch apps</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="keyboard-section">
+          <h3>Screenshots on Mac</h3>
+          <div class="mac-key-card">
+            <table class="mac-key-table">
+              <tr><td><span class="mac-kbd">Cmd</span>+<span class="mac-kbd">Shift</span>+<span class="mac-kbd">4</span></td><td>Drag to crop any area (like Win+Shift+S)</td></tr>
+              <tr><td><span class="mac-kbd">Cmd</span>+<span class="mac-kbd">Shift</span>+<span class="mac-kbd">3</span></td><td>Full screenshot, saves to Desktop</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="keyboard-section">
+          <h3>Special characters on Mac</h3>
+          <div class="mac-key-card">
+            <div class="symbol-grid">
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">ñ</span><span class="mac-symbol-label">Option+N, N</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">á</span><span class="mac-symbol-label">Option+E, A</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">é</span><span class="mac-symbol-label">Option+E, E</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">ó</span><span class="mac-symbol-label">Option+E, O</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">ú</span><span class="mac-symbol-label">Option+E, U</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">í</span><span class="mac-symbol-label">Option+E, I</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">¿</span><span class="mac-symbol-label">Option+Shift+?</span></div>
+              <div class="mac-symbol-cell"><span class="mac-symbol-char">¡</span><span class="mac-symbol-label">Option+1</span></div>
+            </div>
+          </div>
+          <div class="tip tip-teal" style="margin-top:0.5rem;"><span class="tip-ico">💡</span><div>Hold any letter key to see a popup with accent options. Press the number to insert.</div></div>
+        </div>
+      </div>
+
+      <div id="macSubmission" class="section">
+        <div class="tip tip-navy" style="margin-bottom:1.5rem;">
+          <span class="tip-ico">☁</span>
+          <div><strong>Same Google Drive folder, new Mac subfolder.</strong> Your teacher will see both projects side by side.</div>
+        </div>
+        <div class="drive-flow">
+          <div class="drive-step">
+            <div class="drive-step-num">1</div>
+            <div class="drive-step-body">
+              <div class="drive-step-title">Open the same class shared Drive folder</div>
+              <div class="drive-step-desc">You already have your <strong>WIN_LastName_FirstName</strong> folder there. Now you'll add a Mac one next to it.</div>
+            </div>
+          </div>
+          <div class="drive-step">
+            <div class="drive-step-num">2</div>
+            <div class="drive-step-body">
+              <div class="drive-step-title">Create your Mac folder</div>
+              <div class="drive-step-desc">Right-click → <strong>New folder</strong>:<br><br>
+              <div style="font-family:'Space Mono',monospace;font-size:13px;background:var(--navy);color:var(--yellow);padding:10px 14px;border-radius:8px;display:inline-block;margin-top:4px;">MAC_LastName_FirstName</div><br><br>
+              Example: <span style="font-family:'Space Mono',monospace;font-size:12px;">MAC_Montes_Maria</span></div>
+            </div>
+          </div>
+          <div class="drive-step">
+            <div class="drive-step-num">3</div>
+            <div class="drive-step-body">
+              <div class="drive-step-title">Name and save your 5 Mac screenshots</div>
+              <table class="screenshot-table">
+                <thead><tr><th>Mission</th><th>What to capture</th><th>File name</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>M1</strong></td><td>Finder folder tree in Column or List view</td><td><span class="fname">M1_Folders_YourName.png</span></td></tr>
+                  <tr><td><strong>M2</strong></td><td>Get Info window open</td><td><span class="fname">M2_GetInfo_YourName.png</span></td></tr>
+                  <tr><td><strong>M3</strong></td><td>Finder List view sorted by Date Modified</td><td><span class="fname">M3_Search_YourName.png</span></td></tr>
+                  <tr><td><strong>M4</strong></td><td>ZIP and extracted folder side by side</td><td><span class="fname">M4_ZIP_YourName.png</span></td></tr>
+                  <tr><td><strong>M5</strong></td><td>Desktop with alias and Split View</td><td><span class="fname">M5_Desktop_YourName.png</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="drive-step">
+            <div class="drive-step-num">4</div>
+            <div class="drive-step-body">
+              <div class="drive-step-title">Upload to your MAC folder in Drive</div>
+              <div class="drive-step-desc">Open <strong>MAC_LastName_FirstName</strong>. Right-click → <strong>File upload</strong>. Select all 5 screenshots from your Desktop and upload.</div>
+            </div>
+          </div>
+          <div class="drive-step">
+            <div class="drive-step-num">5</div>
+            <div class="drive-step-body">
+              <div class="drive-step-title">Your Drive should look like this</div>
+              <div class="folder-tree">
+                <div><span class="ft-yellow">📁</span> <span class="ft-yellow">Class Shared Folder</span></div>
+                <div>&nbsp;&nbsp;<span class="ft-yellow">📁</span> <span class="ft-yellow">WIN_Montes_Maria</span> <span class="ft-dim">← already submitted</span></div>
+                <div>&nbsp;&nbsp;<span class="ft-yellow">📁</span> <span class="ft-yellow">MAC_Montes_Maria</span> <span class="ft-dim">← new</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M1_Folders_Maria.png</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M2_GetInfo_Maria.png</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M3_Search_Maria.png</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M4_ZIP_Maria.png</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-green">📄</span> <span class="ft-green">M5_Desktop_Maria.png</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="drive-step">
+            <div class="drive-step-num">6</div>
+            <div class="drive-step-body">
+              <div class="drive-step-title">Mark as done in Google Classroom</div>
+              <div class="drive-step-desc">Go to Classroom → find the macOS assignment → click <strong>Mark as done</strong>.</div>
+            </div>
+          </div>
+        </div>
+        <div class="tip tip-yellow" style="margin-top:0.5rem;"><span class="tip-ico">⚠</span><div><strong>Screenshots must show real completed work.</strong> A blank Finder or empty Desktop will not be accepted.</div></div>
+      </div>
+
+      <div id="macRubric" class="section">
+        <table class="rubric-table">
+          <thead><tr><th style="width:30%">Criterion</th><th style="width:55%">Description</th><th style="width:15%">Evidence</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Finder & folders</strong></td><td>Complete structure, multiple views tested, column navigation used</td><td><span class="fname">M1</span></td></tr>
+            <tr><td><strong>Files & Get Info</strong></td><td>Extensions visible, Mac formats identified, Get Info used via menu</td><td><span class="fname">M2</span></td></tr>
+            <tr><td><strong>Spotlight & search</strong></td><td>Spotlight used for apps and files, Finder search scoped correctly</td><td><span class="fname">M3</span></td></tr>
+            <tr><td><strong>Compress on Mac</strong></td><td>ZIP created via right-click, renamed, moved, extracted, deleted</td><td><span class="fname">M4</span></td></tr>
+            <tr><td><strong>Mac workspace</strong></td><td>Dock customized, Mission Control used, Split View demonstrated</td><td><span class="fname">M5</span></td></tr>
+          </tbody>
+        </table>
+        <div class="score-box">
+          <div><div class="score-label">Missions</div><div class="score-val">5</div></div>
+          <div><div class="score-label">Screenshots</div><div class="score-val">5</div></div>
+          <div><div class="score-label">Submission</div><div class="score-val">Drive</div></div>
+        </div>
+        <div style="margin-top:1.25rem;">
+          <div class="tip tip-yellow"><span class="tip-ico">📸</span><div><strong>One screenshot per mission</strong>, uploaded to your MAC_LastName_FirstName folder in Google Drive.</div></div>
+          <div class="tip tip-navy"><span class="tip-ico">🔄</span><div><strong>Bonus:</strong> Note at least one key difference between Windows and Mac per mission in your README.txt.</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const winDone={};const macDone={};
+function switchOS(os){
+  document.getElementById('winPanel').classList.toggle('active',os==='win');
+  document.getElementById('macPanel').classList.toggle('active',os==='mac');
+  document.getElementById('winBtn').classList.toggle('active',os==='win');
+  document.getElementById('macBtn').classList.toggle('active',os==='mac');
+}
+function showSection(id,tabsId,tab){
+  const panel=document.getElementById(id).closest('.os-panel');
+  panel.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(tabsId).querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+}
+function toggleMission(bodyId,arrowId){
+  const b=document.getElementById(bodyId),a=document.getElementById(arrowId);
+  const open=b.classList.contains('open');
+  b.classList.toggle('open',!open);a.classList.toggle('open',!open);
+}
+function markWinDone(n){
+  winDone[n]=true;
+  const btn=document.getElementById('wbtn'+n);
+  btn.textContent='Mission completed!';btn.classList.add('done');btn.disabled=true;
+  const done=Object.keys(winDone).length;
+  document.getElementById('winFill').style.width=Math.round(done/5*100)+'%';
+  document.getElementById('winPct').textContent=Math.round(done/5*100)+'%';
+  document.getElementById('ud'+n).classList.add('done');
+  document.getElementById('unlockStatus').textContent=done+' / 5 missions completed';
+  if(done>=5)unlockMac();
+}
+function unlockMac(){
+  document.getElementById('macBtn').classList.add('unlocked');
+  document.getElementById('lockBadge').classList.add('hidden');
+  document.getElementById('macUnlockScreen').style.display='none';
+  document.getElementById('macContent').style.display='block';
+}
+function markMacDone(n){
+  macDone[n]=true;
+  const btn=document.getElementById('mbtn'+n);
+  btn.textContent='Mission completed!';btn.classList.add('done');btn.disabled=true;
+  const done=Object.keys(macDone).length;
+  document.getElementById('macFill').style.width=Math.round(done/5*100)+'%';
+  document.getElementById('macPct').textContent=Math.round(done/5*100)+'%';
+}
+</script>
